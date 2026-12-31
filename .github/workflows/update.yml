@@ -1,0 +1,84 @@
+name: Update Scalar API Reference
+
+# Daily: if npm has a newer stable release of @scalar/api-reference that has been
+# out for a few days (MIN_AGE_DAYS in the Makefile), bump to it, build, smoke
+# test, deploy, then commit the bump. Run manually to redeploy main as-is (e.g.
+# after editing site/ or firebase.json).
+#
+# Authenticates to Google Cloud with Workload Identity Federation, so there is
+# no key or secret: the `github` provider admits this repo's main branch only,
+# and the job impersonates a service account that can deploy to Firebase Hosting.
+
+on:
+  schedule:
+    - cron: "47 9 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  id-token: write
+
+concurrency: update-scalar-api-reference
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+
+      # The smoke test needs Node 22 or newer.
+      - uses: actions/setup-node@v7
+        with:
+          node-version: lts/*
+
+      - name: Check for a newer release
+        id: check
+        run: |
+          current=$(make -s print_version)
+          latest=$(make -s latest_version)
+          echo "current=$current latest=$latest"
+          echo "latest=$latest" >> "$GITHUB_OUTPUT"
+          # Only ever move forwards: after a bump by hand to a release still in
+          # its cooldown, "latest" is the older of the two.
+          newest=$(printf '%s\n%s\n' "$current" "$latest" | sort -V | tail -n 1)
+          if [ "$latest" != "$current" ] && [ "$latest" = "$newest" ]; then echo "bump=true" >> "$GITHUB_OUTPUT"; fi
+
+      - name: Bump
+        if: steps.check.outputs.bump == 'true'
+        env:
+          LATEST: ${{ steps.check.outputs.latest }}
+        run: make bump TO="$LATEST"
+
+      # A release that breaks the page, the Content-Security-Policy or the
+      # promise to contact nothing else stops here and is never deployed.
+      - name: Build and smoke test
+        if: steps.check.outputs.bump == 'true' || github.event_name == 'workflow_dispatch'
+        run: make test
+
+      # Must run after actions/checkout: it writes a credentials file into the
+      # workspace, which a later checkout would delete.
+      - name: Authenticate to Google Cloud
+        if: steps.check.outputs.bump == 'true' || github.event_name == 'workflow_dispatch'
+        uses: google-github-actions/auth@v3
+        with:
+          workload_identity_provider: projects/1033635725730/locations/global/workloadIdentityPools/github/providers/github
+          service_account: github-update-action@scalar-api-reference.iam.gserviceaccount.com
+
+      # Deploy before committing: if the deploy fails, main still says the old
+      # version and the next run tries again.
+      - name: Deploy
+        if: steps.check.outputs.bump == 'true' || github.event_name == 'workflow_dispatch'
+        uses: FirebaseExtended/action-hosting-deploy@v0
+        with:
+          channelId: live
+
+      - name: Commit the bump
+        if: steps.check.outputs.bump == 'true'
+        env:
+          LATEST: ${{ steps.check.outputs.latest }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -am "Update to $LATEST"
+          git push

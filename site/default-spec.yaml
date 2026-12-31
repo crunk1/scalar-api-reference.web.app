@@ -1,0 +1,169 @@
+# Shown when the site is opened without a ?url= parameter.
+# @VERSION@ is replaced with the @scalar/api-reference version by `make build`.
+# The query parameters documented below must match QUERY_OPTIONS in init.js.
+openapi: 3.1.0
+info:
+  title: Scalar API Reference
+  version: "@VERSION@"
+  description: |
+    A publicly hosted [Scalar API Reference](https://github.com/scalar/scalar) that renders any OpenAPI or Swagger document you point it at.
+
+    This is a community-run site. It is not affiliated with or endorsed by Scalar.
+
+    ## Usage
+
+    Paste the URL of a document into the box at the top of this page and press **Explore**, or put it in the `url` query parameter to get a link you can share:
+
+    ```
+    /?url=https://galaxy.scalar.com/openapi.json
+    ```
+
+    Try it with the [Scalar Galaxy](?url=https://galaxy.scalar.com/openapi.json) or [Swagger Petstore](?url=https://petstore3.swagger.io/api/v3/openapi.json) examples.
+
+    A few display options can be set the same way, for example `&theme=moon&layout=classic`. They are listed under [Open a document](#tag/viewer/GET/) below.
+
+    ## Requirements
+
+    Your browser fetches the document and sends test requests directly. Nothing passes through this site, which serves static files only. So the server hosting the document must:
+
+    - be reachable from your browser, and
+    - send CORS headers (`Access-Control-Allow-Origin`) that allow this site.
+
+    The same goes for the API itself when you use **Test Request**.
+
+    Because this page is served over HTTPS, browsers block documents served over plain `http://`. In Chrome, `http://localhost` and private network IP addresses are the exception: they load once you allow the local network access prompt.
+
+    ## Source
+
+    [github.com/crunk1/scalar-api-reference.web.app](https://github.com/crunk1/scalar-api-reference.web.app)
+tags:
+  - name: viewer
+    x-displayName: Viewer
+paths:
+  /:
+    get:
+      tags: [viewer]
+      summary: Open a document
+      description: Renders the OpenAPI or Swagger document at `url`. Every other parameter is a display option.
+      operationId: openDocument
+      parameters:
+        - name: url
+          in: query
+          description: URL of the OpenAPI or Swagger document to render, as JSON or YAML.
+          schema:
+            type: string
+            format: uri
+          example: https://galaxy.scalar.com/openapi.json
+        - name: theme
+          in: query
+          description: Color theme.
+          schema:
+            type: string
+            default: default
+            enum:
+              - default
+              - alternate
+              - moon
+              - purple
+              - solarized
+              - bluePlanet
+              - deepSpace
+              - saturn
+              - kepler
+              - elysiajs
+              - fastify
+              - mars
+              - laserwave
+              - none
+        - name: layout
+          in: query
+          description: Page layout.
+          schema:
+            type: string
+            default: modern
+            enum: [modern, classic]
+        - name: darkMode
+          in: query
+          description: Start in dark mode. The reader can still switch.
+          schema:
+            type: boolean
+        - name: forceDarkModeState
+          in: query
+          description: Always use this color mode.
+          schema:
+            type: string
+            enum: [dark, light]
+        - name: hideDarkModeToggle
+          in: query
+          description: Hide the dark mode toggle.
+          schema:
+            type: boolean
+            default: false
+        - name: showSidebar
+          in: query
+          description: Show the sidebar.
+          schema:
+            type: boolean
+            default: true
+        - name: hideSearch
+          in: query
+          description: Hide the search box.
+          schema:
+            type: boolean
+            default: false
+        - name: hideModels
+          in: query
+          description: Hide the models section.
+          schema:
+            type: boolean
+            default: false
+        - name: hideTestRequestButton
+          in: query
+          description: Hide the **Test Request** button.
+          schema:
+            type: boolean
+            default: false
+        - name: hideClientButton
+          in: query
+          description: Hide the **Open API Client** button.
+          schema:
+            type: boolean
+            default: false
+        - name: showOperationId
+          in: query
+          description: Show each operation's `operationId`.
+          schema:
+            type: boolean
+            default: false
+        - name: defaultOpenAllTags
+          in: query
+          description: Start with every tag expanded.
+          schema:
+            type: boolean
+            default: false
+        - name: expandAllResponses
+          in: query
+          description: Start with every response expanded.
+          schema:
+            type: boolean
+            default: false
+        - name: expandAllModelSections
+          in: query
+          description: Start with every model expanded.
+          schema:
+            type: boolean
+            default: false
+        - name: documentDownloadType
+          in: query
+          description: Formats offered by the download button. `none` hides it.
+          schema:
+            type: string
+            default: both
+            enum: [both, json, yaml, direct, none]
+      responses:
+        "200":
+          description: This page, rendering the document at `url`.
+          content:
+            text/html:
+              schema:
+                type: string

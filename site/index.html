@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Scalar API Reference</title>
+    <meta
+      name="description"
+      content="A publicly hosted Scalar API Reference. Pass the URL of any OpenAPI or Swagger document to read and try the API." />
+    <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="./site.css" />
+  </head>
+
+  <body>
+    <!-- data-scalar-scroll-header tells Scalar to keep its sticky sidebar and scroll targets below this bar -->
+    <header class="site-header" data-scalar-scroll-header>
+      <a class="site-name" href="./">Scalar API Reference</a>
+      <form class="site-explore" id="explore" method="get" action="./">
+        <input
+          id="explore-url"
+          name="url"
+          type="text"
+          inputmode="url"
+          autocomplete="off"
+          autocapitalize="off"
+          spellcheck="false"
+          required
+          placeholder="URL of an OpenAPI or Swagger document"
+          aria-label="URL of an OpenAPI or Swagger document" />
+        <button type="submit">Explore</button>
+      </form>
+    </header>
+    <p class="site-message" id="message" role="alert" hidden></p>
+
+    <!-- Scalar replaces the contents of #app when it mounts -->
+    <div id="app"><p class="site-loading">Loading…</p></div>
+    <noscript><p class="site-message">This page needs JavaScript to render API documents.</p></noscript>
+
+    <script src="./standalone.js"></script>
+    <script src="./init.js"></script>
+  </body>
+</html>

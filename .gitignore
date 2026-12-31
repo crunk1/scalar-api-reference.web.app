@@ -1,0 +1,4 @@
+/public/
+/.firebase/
+*.log
+gha-creds-*.json

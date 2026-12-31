@@ -1,0 +1,129 @@
+/*
+ * The Explore bar above the Scalar API Reference.
+ *
+ * Scalar defines the --scalar-* variables once it has loaded, so the bar follows
+ * its theme and dark mode. Until then the --site-* fallbacks follow the OS
+ * preference, which is also what Scalar starts with.
+ */
+:root {
+  --site-background: #fff;
+  --site-field: #f6f6f6;
+  --site-border: #e0e0e0;
+  --site-color: #1b1b1b;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --site-background: #0f0f0f;
+    --site-field: #1a1a1a;
+    --site-border: #2d2d2d;
+    --site-color: #e7e7e7;
+  }
+}
+
+body {
+  margin: 0;
+  background: var(--scalar-background-1, var(--site-background));
+}
+
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  box-sizing: border-box;
+  height: 48px;
+  padding: 0 12px;
+  background: var(--scalar-background-1, var(--site-background));
+  border-bottom: 1px solid var(--scalar-border-color, var(--site-border));
+  color: var(--scalar-color-1, var(--site-color));
+  font-family: var(--scalar-font, system-ui, sans-serif);
+  font-size: 14px;
+  line-height: 1;
+}
+
+.site-name {
+  flex: none;
+  color: inherit;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.site-explore {
+  display: flex;
+  flex: 1;
+  gap: 8px;
+  min-width: 0;
+  margin: 0;
+}
+
+.site-explore input[type='text'],
+.site-explore button {
+  box-sizing: border-box;
+  height: 32px;
+  border: 1px solid var(--scalar-border-color, var(--site-border));
+  border-radius: 6px;
+  font: inherit;
+}
+
+.site-explore input[type='text'] {
+  flex: 1;
+  min-width: 0;
+  padding: 0 10px;
+  background: var(--scalar-background-2, var(--site-field));
+  color: inherit;
+}
+
+.site-explore input[type='text']:focus-visible,
+.site-explore button:focus-visible,
+.site-name:focus-visible {
+  outline: 2px solid var(--scalar-color-accent, #0099ff);
+  outline-offset: 1px;
+}
+
+.site-explore button {
+  flex: none;
+  padding: 0 14px;
+  background: var(--scalar-color-1, var(--site-color));
+  border-color: transparent;
+  color: var(--scalar-background-1, var(--site-background));
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.site-message {
+  margin: 0;
+  padding: 10px 12px;
+  background: var(--scalar-background-2, var(--site-field));
+  border-bottom: 1px solid var(--scalar-border-color, var(--site-border));
+  color: var(--scalar-color-1, var(--site-color));
+  font-family: var(--scalar-font, system-ui, sans-serif);
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.site-loading {
+  margin: 0;
+  padding: 48px 12px;
+  color: var(--site-color);
+  font-family: system-ui, sans-serif;
+  font-size: 14px;
+  text-align: center;
+  opacity: 0.6;
+}
+
+@media (max-width: 640px) {
+  .site-name {
+    display: none;
+  }
+}
+
+@media print {
+  .site-header,
+  .site-message {
+    display: none;
+  }
+}
